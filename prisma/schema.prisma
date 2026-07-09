@@ -1,0 +1,59 @@
+// =====================================================
+// Chatrix Database Schema v1.0
+// Production Ready Foundation
+// =====================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+
+  avatar       String?
+  bio          String?
+
+  isOnline     Boolean   @default(false)
+  lastSeen     DateTime?
+
+  role         UserRole  @default(USER)
+
+  countryId    String
+  country      Country   @relation(fields: [countryId], references: [id])
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([username])
+  @@index([email])
+  @@index([countryId])
+}
+
+model Country {
+  id        String   @id @default(cuid())
+
+  name      String
+  code      String   @unique
+  flag      String
+
+  users     User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
